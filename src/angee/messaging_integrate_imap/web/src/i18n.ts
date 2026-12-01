@@ -14,7 +14,7 @@ export const enMessagingImapMessages: Record<string, string> = {
   "channel.imap.username": "Username",
   "channel.imap.password": "Password",
   "channel.imap.credential.button": "Update credential",
-  "channel.imap.account.button": "Connect with a {provider} account",
+  "channel.imap.account.button": "Connect a {provider} account",
   "channel.imap.account.title": "Connect a {provider} mailbox",
   "channel.imap.account.description": "Choose one of your {provider} accounts. Its mailbox syncs into a new channel; the server and sign-in come from {provider}.",
   "channel.imap.account.switchButton": "Sign in with a {provider} account",

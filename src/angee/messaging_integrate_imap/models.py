@@ -165,7 +165,7 @@ class ImapChannel(Composable, extends="messaging.Channel"):
         Its owner chooses, holding ``write`` (``Integration.require_choose_credential``,
         judged again on the row it locks, ``Integration.lock_for_credential_choice``),
         and only one of their own connected accounts (``CredentialManager.connected_for``)
-        whose provider declares IMAP access (``ImapChannelBackend.imap_access``).
+        that serves a mailbox (``ImapChannelBackend.oauth_scopes_for``).
         Integrate's attachment then applies the account binding and the backend's
         admission under the credential's lock (the provider's IMAP scope, and one
         mailbox per account, ``IntegrationImpl.one_integration_per_account``). The
@@ -182,7 +182,7 @@ class ImapChannel(Composable, extends="messaging.Channel"):
             if not credential_model.objects.connected_for(actor).filter(pk=credential.pk).exists():
                 raise ValidationError({"credential": "Choose one of your connected accounts."})
             oauth_client = credential.oauth_client if credential.kind == CredentialKind.OAUTH else None
-            if oauth_client is None or ImapChannelBackend.imap_access(oauth_client) is None:
+            if oauth_client is None or ImapChannelBackend.oauth_scopes_for(oauth_client) is None:
                 label = "This account" if oauth_client is None else oauth_client.display_name or oauth_client.slug
                 raise ValidationError(
                     {"credential": f"{label} offers no IMAP access. Choose an account of a provider that does."}

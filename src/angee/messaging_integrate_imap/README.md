@@ -12,12 +12,14 @@ credential, outside any transaction, before anything is saved: a host that does
 not resolve or a refused login fails the connect with the backend's own message
 and saves nothing.
 
-**Connect with a Google account** creates a mailbox read with an OAuth account.
+**Connect a Google account** creates a mailbox read with an OAuth account.
 The provider owns the facts: its preset declares its IMAP server and the scope its
 server takes a token with (`OAuthProviderType.imap_access`, read through
 `ImapChannelBackend.imap_access`; Google: `imap.gmail.com` and
 `https://mail.google.com/`), so nobody types a host. One verb is offered per
-provider whose ready OAuth client declares IMAP access (`imap_account_providers`);
+provider whose ready OAuth client declares IMAP access and offers its scope
+(`imap_account_providers`); Google's public Gemini client offers Cloud scopes only,
+so it reads no mailbox;
 a deployment with no such client shows none. The dialog lists the person's
 accounts of that provider that granted the scope, each by its email, and
 **Connect another account** runs the provider's flow with its account chooser,

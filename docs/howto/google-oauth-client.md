@@ -15,7 +15,7 @@ Google shows its account chooser on every connect.
 
 A Gmail mailbox asks for `https://mail.google.com/` when it connects: the Google
 preset declares Gmail's IMAP server and that scope (`GoogleType.imap_access`), and
-the IMAP channel asks for them. On **Messaging > Channels**, **Connect with a Google
+the IMAP channel asks for them. On **Messaging > Channels**, **Connect a Google
 account** lists your Google accounts that already granted mail access, each by its
 email, and **Connect another account** opens Google's account chooser asking for
 it; each mailbox becomes its own channel, reading `imap.gmail.com` with its own

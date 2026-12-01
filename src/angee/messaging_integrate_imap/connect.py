@@ -95,9 +95,10 @@ def connect_imap_channel(
 def imap_account_vendors() -> list[Any]:
     """Return the vendors whose ready OAuth client reads mailboxes over IMAP, in slug order.
 
-    A client qualifies when its provider declares IMAP access
-    (``ImapChannelBackend.imap_access``) and a seeded vendor shares its slug: an
-    IMAP channel connects through the client its vendor names. The clients are
+    A client qualifies when it serves a mailbox (``ImapChannelBackend.oauth_scopes_for``:
+    its provider declares IMAP access and the client offers its scope) and a
+    seeded vendor shares its slug: an IMAP channel connects through the client
+    its vendor names. The clients are
     the operation's readiness snapshot (``operation_registrations``), read with
     their public facts alone, and the vendors the catalogue's rows, read as
     structure.
@@ -105,7 +106,7 @@ def imap_account_vendors() -> list[Any]:
 
     slugs = [
         slug for slug, client in operation_registrations().items()
-        if ImapChannelBackend.imap_access(client) is not None
+        if ImapChannelBackend.oauth_scopes_for(client) is not None
     ]
     return list(Vendor._base_manager.filter(slug__in=slugs).order_by("slug"))
 

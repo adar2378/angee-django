@@ -666,6 +666,26 @@ def test_the_console_lists_each_providers_accounts_with_mail_access_by_email(goo
     }]
 
 
+def test_a_google_client_that_does_not_offer_the_mail_scope_reads_no_mailbox(google: _Google) -> None:
+    """Google's public Gemini client asks for Cloud scopes only: no mailbox connects through it."""
+
+    cloud = ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/userinfo.email"]
+    with system_context(reason="test.messaging.imap.google.gemini"):
+        Vendor.objects.create(slug="gemini", display_name="Google Gemini")
+        gemini = OAuthClient.objects.create(
+            slug="gemini", display_name="Google Gemini", provider_type="google", client_id="gemini-cid",
+            scopes_catalogue=cloud, default_scopes=cloud,
+        )
+
+    listed = _data(execute_schema(_schema(), _ACCOUNT_PROVIDERS_QUERY, user=google.admin))["imap_account_providers"]
+
+    assert [provider["vendor"] for provider in listed] == ["google"]
+    with system_context(reason="test.messaging.imap.google.gemini.served"):
+        mailbox_channel = Channel.objects.build(backend_class="imap", vendor=Vendor.objects.get(slug="google"))
+        assert not mailbox_channel.served_by(gemini)
+        assert mailbox_channel.served_by(google.client)
+
+
 @pytest.mark.parametrize("accounts", [1, 6])
 def test_listing_the_accounts_costs_the_same_and_writes_no_audit_row_per_account(
     google: _Google, accounts: int,

@@ -243,14 +243,19 @@ class ImapChannelBackend(AnymailEmailChannelBackend):
 
         The provider owns the scope (:meth:`imap_access`): Gmail's is
         ``https://mail.google.com/``. A token without it logs in nowhere, so a
-        client whose provider declares no IMAP access cannot serve a mailbox. A
-        password, issued by no client, needs no scope.
+        client whose provider declares no IMAP access cannot serve a mailbox, and
+        neither can a client that does not offer that scope
+        (``OAuthClient.offered_scopes``): Google's public Gemini client offers Cloud
+        scopes only, so a connect through it never gets mail access. A password,
+        issued by no client, needs no scope.
         """
 
         if oauth_client is None:
             return ()
         access = cls.imap_access(oauth_client)
-        return None if access is None else access.scopes
+        if access is None or not oauth_client.offered_scopes.issuperset(access.scopes):
+            return None
+        return access.scopes
 
     one_integration_per_account = True
     """One account is one mailbox: an account another live IMAP channel signs in with is "Already connected"."""

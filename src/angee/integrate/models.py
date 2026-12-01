@@ -487,10 +487,10 @@ class OAuthClient(ImplementationChoicesMixin, ImplDefaultsMixin, AuditMixin, Ang
 
     readiness_fields = (
         "sqid", "slug", "is_enabled", "client_id", "discovery_url", "authorize_endpoint", "token_endpoint",
-        "provider_type",
+        "provider_type", "default_scopes", "scopes_catalogue",
     )
-    """Public facts the single connection readiness rule reads, the provider that says which capability it serves,
-    and the public id a connect picker names it by.
+    """Public facts the single connection readiness rule reads, the provider and the scopes it offers that say which
+    capability it serves (``offered_scopes``), and the public id a connect picker names it by.
 
     A registration is read with these alone (``OAuthClientQuerySet.ready_registrations``),
     so readiness never loads a secret; ``Integration.served_by`` asks the provider.
@@ -592,6 +592,12 @@ class OAuthClient(ImplementationChoicesMixin, ImplDefaultsMixin, AuditMixin, Ang
 
         return self._string_list(self.scopes_catalogue)
 
+    @property
+    def offered_scopes(self) -> frozenset[str]:
+        """Return the scopes a consumer may ask this client for: its defaults and its ``scopes_catalogue``."""
+
+        return frozenset((*self.default_scope_values, *self.scopes_catalogue_values))
+
     def requested_scopes(self, oauth_scopes: Iterable[str] = (), *, granted: Iterable[str] = ()) -> list[str]:
         """Return this client's default scopes followed by a consumer's ``oauth_scopes``.
 
@@ -604,7 +610,7 @@ class OAuthClient(ImplementationChoicesMixin, ImplDefaultsMixin, AuditMixin, Ang
 
         defaults = self.default_scope_values
         requested = list(dict.fromkeys([*defaults, *oauth_scopes]))
-        offered = {*defaults, *self.scopes_catalogue_values}
+        offered = self.offered_scopes
         if missing := [scope for scope in requested if scope not in offered]:
             raise OAuthFlowError(
                 SCOPE_NOT_IN_CATALOGUE, 400, f"{self.slug} does not offer scope(s): {', '.join(missing)}",
